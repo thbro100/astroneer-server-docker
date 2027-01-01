@@ -69,7 +69,7 @@ build_settings() {
   fi
 
   LogAction "Applying Server Settings"
-  crud_wrapper Engine.ini                URL      Port       "8777"
+  crud_wrapper Engine.ini                URL      Port       "${GAME_PORT:-8777}"
   crud_wrapper AstroServerSettings.ini   "$astro" PublicIP   "$PUBLIC_IP"
   crud_wrapper AstroServerSettings.ini   "$astro" ServerName "${SERVER_NAME:-Indifferent Broccoli Astroneer Server}"
   crud_wrapper AstroServerSettings.ini   "$astro" OwnerName  "$OWNER_NAME"
