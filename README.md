@@ -30,7 +30,7 @@ The server binary is Windows-only and runs via Wine.
 
 ## How to use
 
-Copy the .env.example file to a new file called .env. Then use either `docker compose` or `docker run`
+Copy `.env.example` to a new file called `.env` and fill in the required settings. Then use either `docker compose` or `docker run`. If you previously edited `.env.example` directly, copy your settings into `.env`; the supplied Compose file now reads `.env`.
 
 > [!IMPORTANT]
 > The server runs as user and group 1000, not root. The folder you mount must be owned by that user, for example `sudo chown -R 1000:1000 ./server-files`.
@@ -47,9 +47,11 @@ services:
     container_name: astroneer
     stop_grace_period: 30s
     ports:
-      - 8777:8777/udp
+      - "${GAME_PORT:-8777}:${GAME_PORT:-8777}/udp"
     env_file:
       - .env
+    environment:
+      GAME_PORT: "${GAME_PORT:-8777}"
     volumes:
       - ./server-files:/data/server-files
 ```
@@ -59,6 +61,14 @@ Then run:
 ```bash
 docker compose up -d
 ```
+
+To use a different game port, set it in `.env`, for example:
+
+```dotenv
+GAME_PORT=9000
+```
+
+Run `docker compose up -d` again to apply the change and recreate the container with the new port. Use `docker compose up -d --build` when testing local changes to the image or scripts. `docker compose restart` does not update the container environment or published ports. A `GAME_PORT` set in your shell overrides the value in `.env` for Compose.
 
 ### Docker Run
 
@@ -73,11 +83,28 @@ docker run -d \
     indifferentbroccoli/astroneer-server-docker
 ```
 
+For example, to use port 9000 with `docker run`:
+
+```bash
+docker run -d \
+    --restart unless-stopped \
+    --name astroneer \
+    --stop-timeout 30 \
+    -p 9000:9000/udp \
+    --env-file .env \
+    -e GAME_PORT=9000 \
+    -v ./server-files:/data/server-files \
+    indifferentbroccoli/astroneer-server-docker
+```
+
+`--env-file` passes settings to the container; it does not substitute values into `-p`. Set the published port to match `GAME_PORT`. The explicit `-e` in this example overrides any `GAME_PORT` in `.env`.
+
 ## Environment Variables
 
 | Variable          | Default                                    | Info                                                                          |
 |-------------------|--------------------------------------------|-------------------------------------------------------------------------------|
 | SERVER_NAME       | Indifferent Broccoli Astroneer Server | Name shown in the server browser                                              |
+| GAME_PORT         | 8777 | UDP game port, a decimal number from 1 through 65535 |
 | SERVER_PASSWORD   |                                    | Password required to join. Leave empty for no password                        |
 | SERVER_FPS                  | 60.000000                                   | Game ticks per second. This defaults at 30, we recommend 60 and set it to that as a default.                                                                               |
 | PUBLIC_IP                  |                                    | **REQUIRED** Public IP that others will use to find the server.                                                                              |
@@ -89,9 +116,7 @@ docker run -d \
 
 ## Port Forwarding
 
-Forward the following ports to your server:
-
-* `8777/udp` - Game port
+Forward the selected game UDP port to your server. The default is `8777/udp`; for `GAME_PORT=9000`, forward `9000/udp`.
 
 ### Console Output
 > [!IMPORTANT]  
