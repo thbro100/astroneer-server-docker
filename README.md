@@ -62,13 +62,7 @@ Then run:
 docker compose up -d
 ```
 
-To use a different game port, set it in `.env`, for example:
-
-```dotenv
-GAME_PORT=9000
-```
-
-Run `docker compose up -d` again to apply the change and recreate the container with the new port. Use `docker compose up -d --build` when testing local changes to the image or scripts. `docker compose restart` does not update the container environment or published ports. A `GAME_PORT` set in your shell overrides the value in `.env` for Compose.
+Set `GAME_PORT` in `.env` to change the game port, then run `docker compose up -d` to recreate the container. A `GAME_PORT` set in your shell takes precedence over `.env`.
 
 ### Docker Run
 
@@ -83,21 +77,7 @@ docker run -d \
     indifferentbroccoli/astroneer-server-docker
 ```
 
-For example, to use port 9000 with `docker run`:
-
-```bash
-docker run -d \
-    --restart unless-stopped \
-    --name astroneer \
-    --stop-timeout 30 \
-    -p 9000:9000/udp \
-    --env-file .env \
-    -e GAME_PORT=9000 \
-    -v ./server-files:/data/server-files \
-    indifferentbroccoli/astroneer-server-docker
-```
-
-`--env-file` passes settings to the container; it does not substitute values into `-p`. Set the published port to match `GAME_PORT`. The explicit `-e` in this example overrides any `GAME_PORT` in `.env`.
+For a custom `GAME_PORT` with `docker run`, also change both port numbers in `-p` to match it; for example, `-p 9000:9000/udp` for `GAME_PORT=9000`.
 
 ## Environment Variables
 
@@ -116,7 +96,7 @@ docker run -d \
 
 ## Port Forwarding
 
-Forward the selected game UDP port to your server. The default is `8777/udp`; for `GAME_PORT=9000`, forward `9000/udp`.
+Forward the selected game UDP port to your server. The default is `8777/udp`.
 
 ### Console Output
 > [!IMPORTANT]  
