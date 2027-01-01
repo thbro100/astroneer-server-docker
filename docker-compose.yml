@@ -8,8 +8,10 @@ services:
     container_name: astroneer
     stop_grace_period: 30s
     ports:
-      - 8777:8777/udp
+      - "${GAME_PORT:-8777}:${GAME_PORT:-8777}/udp"
     env_file:
-      - .env.example
+      - .env
+    environment:
+      GAME_PORT: "${GAME_PORT:-8777}"
     volumes:
       - ./server-files:/data/server-files
